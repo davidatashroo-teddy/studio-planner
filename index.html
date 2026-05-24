@@ -3,103 +3,77 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Studio Planner</title>
+<title>Studio Planner v2</title>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html { height: 100%; }
 body {
-  background: #1a1a2e;
-  color: #eee;
+  background: #1a1a2e; color: #eee;
   font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-  height: 100dvh;
-  min-height: -webkit-fill-available;
-  overflow: hidden;
+  display: flex; flex-direction: column;
+  height: 100vh; min-height: -webkit-fill-available; overflow: hidden;
 }
 #header {
-  background: #0f3460;
-  padding: 8px 12px;
-  text-align: center;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.5px;
-  flex-shrink: 0;
+  background: #0f3460; padding: 6px 10px;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  font-size: 12px; font-weight: 600; flex-shrink: 0;
 }
-#header span { font-weight: 400; color: #aaa; font-size: 11px; margin-left: 6px; }
+#dim-pill {
+  background: #1e5799; color: #fff; font-size: 11px; font-weight: 700;
+  padding: 2px 8px; border-radius: 10px; min-width: 64px; text-align: center;
+}
+#header small { color: #888; font-size: 9px; font-weight: 400; }
+#modebar {
+  display: flex; gap: 3px; padding: 4px 8px;
+  background: #16213e; flex-shrink: 0;
+}
+.mbtn {
+  flex: 1; padding: 6px 2px; border: 2px solid transparent;
+  border-radius: 7px; background: #1e3a6e; color: #aaa;
+  font-size: 10px; font-weight: 600; cursor: pointer; text-align: center;
+}
+.mbtn.active { border-color: #fff; background: rgba(255,255,255,0.12); color: #fff; }
 #palette {
-  display: flex;
-  overflow-x: auto;
-  gap: 5px;
-  padding: 7px 8px;
-  background: #16213e;
-  flex-shrink: 0;
-  scrollbar-width: none;
+  display: flex; overflow-x: auto; gap: 4px; padding: 5px 8px;
+  background: #16213e; flex-shrink: 0; scrollbar-width: none;
 }
 #palette::-webkit-scrollbar { display: none; }
 .tool {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  cursor: pointer;
-  min-width: 48px;
-  padding: 5px 4px 4px;
-  border-radius: 8px;
-  border: 2px solid transparent;
-  user-select: none;
-  transition: border-color 0.1s;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  cursor: pointer; min-width: 42px; padding: 4px 2px;
+  border-radius: 7px; border: 2px solid transparent; user-select: none;
 }
 .tool.active { border-color: #fff; background: rgba(255,255,255,0.08); }
-.swatch {
-  width: 30px; height: 30px;
-  border-radius: 6px;
-  border: 1px solid rgba(255,255,255,0.25);
-}
-.tlabel { font-size: 9px; color: #ccc; white-space: nowrap; }
-#canvas-wrap {
-  flex: 1;
-  overflow: auto;
-  background: #111;
-  display: flex;
-  align-items: flex-start;
-  justify-content: flex-start;
-}
-canvas { display: block; touch-action: none; }
+.swatch { width: 24px; height: 24px; border-radius: 5px; border: 1px solid rgba(255,255,255,0.2); }
+.tlabel { font-size: 8px; color: #ccc; white-space: nowrap; }
+#canvas-wrap { flex: 1; overflow: hidden; background: #0a0a0a; position: relative; }
+canvas { display: block; }
 #controls {
-  display: flex;
-  gap: 6px;
-  padding: 8px;
-  background: #0f3460;
-  flex-shrink: 0;
+  display: flex; gap: 5px; padding: 6px 8px;
+  background: #0f3460; flex-shrink: 0;
 }
 .btn {
-  flex: 1;
-  padding: 10px 2px;
-  border: none;
-  border-radius: 8px;
-  background: #1a4080;
-  color: #eee;
-  font-size: 11px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background 0.1s;
+  flex: 1; padding: 9px 2px; border: none; border-radius: 8px;
+  background: #1a4080; color: #eee; font-size: 10px; font-weight: 500; cursor: pointer;
 }
 .btn:active { background: #2563b0; }
-#foot {
-  text-align: center;
-  font-size: 9px;
-  color: #555;
-  padding: 3px;
-  background: #0f3460;
-  flex-shrink: 0;
-}
+#foot { text-align: center; font-size: 9px; color: #555; padding: 2px; background: #0f3460; flex-shrink: 0; }
 </style>
 </head>
 <body>
 
-<div id="header">🏠 Studio Planner <span>22'-2" × 15'-1" | 1 square = 1 ft</span></div>
+<div id="header">
+  🏠 Studio Planner
+  <div id="dim-pill">—</div>
+  <small>1 sq=1ft · walls≈4½"</small>
+</div>
+
+<div id="modebar">
+  <div class="mbtn active" data-mode="paint" onclick="setMode('paint')">✏️ Paint</div>
+  <div class="mbtn" data-mode="pan" onclick="setMode('pan')">✋ Pan</div>
+  <div class="mbtn" data-mode="wall" onclick="setMode('wall')">📐 Wall</div>
+  <div class="mbtn" data-mode="door" onclick="setMode('door')">🚪 Door</div>
+</div>
 
 <div id="palette"></div>
 
@@ -111,222 +85,427 @@ canvas { display: block; touch-action: none; }
   <button class="btn" onclick="undo()">↩ Undo</button>
   <button class="btn" onclick="resetToBase()">↺ Reset</button>
   <button class="btn" onclick="toggleLines()">⊞ Grid</button>
+  <button class="btn" onclick="fitView()">⛶ Fit</button>
   <button class="btn" onclick="saveImg()">💾 Save</button>
 </div>
 
-<div id="foot">Tap a room type, then tap or drag to paint cells &nbsp;|&nbsp; For best results, open in Safari</div>
+<div id="foot" id="foot">Paint/Wall: drag · Pan: Pan mode or 2 fingers · Zoom: pinch · Door: tap to place, tap again to rotate</div>
 
 <script>
 const TYPES = [
   { id:'empty',    label:'Empty',    color:'#f5f5f0', abbr:''   },
   { id:'wall',     label:'Wall',     color:'#2c3e50', abbr:''   },
   { id:'window',   label:'Window',   color:'#a8d8ea', abbr:'WN' },
-  { id:'door',     label:'Door',     color:'#c8956c', abbr:'DR' },
   { id:'hallway',  label:'Hallway',  color:'#d5d8dc', abbr:'HL' },
   { id:'bathroom', label:'Bath',     color:'#7ec8e3', abbr:'BA' },
   { id:'bedroom',  label:'Bedroom',  color:'#a8d8a8', abbr:'BR' },
   { id:'office',   label:'Office',   color:'#f9e87f', abbr:'OF' },
   { id:'closet',   label:'Closet',   color:'#d7bde2', abbr:'CL' },
   { id:'stairs',   label:'Stairs',   color:'#f0c080', abbr:'ST' },
-  { id:'sink',     label:'Fixture',  color:'#89c4e1', abbr:'FX' },
+  { id:'fixture',  label:'Fixture',  color:'#89c4e1', abbr:'FX' },
+  { id:'outside',  label:'Outside',  color:'#c8b99a', abbr:''   },
 ];
 
-// Grid: 26 wide x 18 tall — 1 cell = 1 ft
-// Outer ring = surrounding structure; interior = room
-const COLS = 26, ROWS = 18;
-let CELL = 28;
-let grid = [], base = [], history = [];
-let activeTool = 'wall', painting = false, showLines = true;
+// Grid: 32 cols × 20 rows
+// Cols 0–3: exterior context zone (hallway/stairwell outside egress)
+// Studio: SL=4 left wall, SR=27 right wall, ST=2 top wall, SB=17 bottom wall
+// Interior: 22 cols × 14 rows ≈ 22' × 14'
+const COLS = 32, ROWS = 20;
+const SL=4, SR=27, ST=2, SB=17;
 
-function typeOf(id) { return TYPES.find(t=>t.id===id) || TYPES[0]; }
+let CELL = 26;
+let grid=[], base=[], history=[];
+let doors=[]; // [{row,col,rot}] rot=0..3 (0=E swing, 1=S, 2=W, 3=N)
+let activeTool='wall', mode='paint', painting=false, showLines=true;
+let scale=1.0, panX=0, panY=0;
+let wallStart=null, wallPreview=[];
+let touchTrack={}, pinchAnchor={dist:0, scale:1, mid:{x:0,y:0}};
 
-// ── Build base layout from floor plan ─────────────────────────────────────────
-function makeBase() {
-  const g = Array.from({length:ROWS}, ()=>Array(COLS).fill('empty'));
+function typeOf(id){ return TYPES.find(t=>t.id===id)||TYPES[0]; }
 
-  // Outer walls — 1 cell thick (left=col1, right=col24, top=row1, bottom=row16)
-  const L=1, R=24, T=1, B=16;
-  for(let c=L;c<=R;c++){ g[T][c]='wall'; g[B][c]='wall'; }
-  for(let r=T;r<=B;r++){ g[r][L]='wall'; g[r][R]='wall'; }
+function toFt(cells){
+  const i=Math.round(cells*12), ft=Math.floor(i/12), inch=i%12;
+  return inch===0 ? `${ft}'` : `${ft}'-${inch}"`;
+}
 
-  // Top wall: large window across most of top (cols 3–21)
-  for(let c=3;c<=21;c++) g[T][c]='window';
-  // Corner walls remain at edges
-  g[T][L]='wall'; g[T][R]='wall';
+// ── Base layout ───────────────────────────────────────────────────────────────
+function makeBase(){
+  const g=Array.from({length:ROWS},()=>Array(COLS).fill('empty'));
 
-  // Left wall: small window near top (rows 2–4)
-  for(let r=2;r<=4;r++) g[r][L]='window';
-
-  // Egress door: left wall rows 9–11
-  for(let r=9;r<=11;r++) g[r][L]='door';
-
-  // Stairs: lower-left interior (rows 13–15, cols 2–5)
-  for(let r=13;r<=15;r++)
-    for(let c=2;c<=5;c++) g[r][c]='stairs';
-
-  // Sink fixture: bottom area center (row 15, cols 14–15)
-  g[15][14]='sink'; g[15][15]='sink';
-
-  // Closet: right side (rows 11–15, cols 22–23)
-  for(let r=11;r<=15;r++){
-    g[r][22]='wall';
-    g[r][23]='closet';
+  // Exterior context zone cols 0–3
+  for(let r=0;r<ROWS;r++)
+    for(let c=0;c<=3;c++) g[r][c]='outside';
+  // Hallway + stairwell outside egress door (rows 8–13)
+  for(let r=8;r<=13;r++){
+    g[r][0]='stairs'; g[r][1]='hallway'; g[r][2]='hallway'; g[r][3]='hallway';
   }
-  g[11][22]='wall'; g[11][23]='wall';
-  g[11][24]='wall';
+
+  // Studio outer walls
+  for(let c=SL;c<=SR;c++){ g[ST][c]='wall'; g[SB][c]='wall'; }
+  for(let r=ST;r<=SB;r++){ g[r][SL]='wall'; g[r][SR]='wall'; }
+
+  // Top wall: large window cols 7–23
+  for(let c=7;c<=23;c++) g[ST][c]='window';
+  g[ST][SL]='wall'; g[ST][SR]='wall';
+
+  // Left wall: small window rows 3–5
+  for(let r=3;r<=5;r++) g[r][SL]='window';
+
+  // Egress door gap in left wall rows 9–11
+  for(let r=9;r<=11;r++) g[r][SL]='empty';
+
+  // Stairs: lower-left interior rows 13–15, cols 5–8
+  for(let r=13;r<=15;r++)
+    for(let c=5;c<=8;c++) g[r][c]='stairs';
+
+  // Sink fixture: row 16, cols 17–18
+  g[16][17]='fixture'; g[16][18]='fixture';
+
+  // Closet: right side rows 12–15, cols 24–26
+  for(let r=12;r<=15;r++){
+    g[r][24]='wall'; g[r][25]='closet'; g[r][26]='closet';
+  }
+  g[12][24]='wall'; g[12][25]='wall'; g[12][26]='wall';
 
   return g;
 }
 
-function resetToBase() {
+function resetToBase(){
   saveHistory();
-  base = makeBase();
-  grid = base.map(r=>[...r]);
+  base=makeBase();
+  grid=base.map(r=>[...r]);
+  doors=[{row:10, col:SL, rot:0}]; // egress door swings east into room
   draw();
 }
 
-// ── Canvas / Cell sizing ───────────────────────────────────────────────────────
-function resize() {
-  const wrap = document.getElementById('canvas-wrap');
-  const w = wrap.clientWidth;
-  CELL = Math.max(20, Math.floor((w - 4) / COLS));
-  const cv = document.getElementById('c');
-  cv.width  = COLS * CELL;
-  cv.height = ROWS * CELL;
+// ── Resize ────────────────────────────────────────────────────────────────────
+let cvW=0, cvH=0;
+function resize(){
+  document.body.style.height=window.innerHeight+'px';
+  const wrap=document.getElementById('canvas-wrap');
+  cvW=wrap.clientWidth; cvH=wrap.clientHeight;
+  CELL=Math.max(16, Math.floor(cvW/(COLS+1)));
+  const cv=document.getElementById('c');
+  cv.width=cvW; cv.height=cvH;
 }
 
+function fitView(){ panX=0; panY=0; scale=1.0; draw(); }
+
 // ── Draw ──────────────────────────────────────────────────────────────────────
-function draw() {
-  const cv = document.getElementById('c');
-  const ctx = cv.getContext('2d');
+function draw(){
+  const cv=document.getElementById('c');
+  const ctx=cv.getContext('2d');
   ctx.clearRect(0,0,cv.width,cv.height);
+  ctx.save();
+  ctx.translate(panX,panY);
+  ctx.scale(scale,scale);
 
-  for(let r=0;r<ROWS;r++) {
-    for(let c=0;c<COLS;c++) {
-      const x=c*CELL, y=r*CELL;
-      const t = typeOf(grid[r][c]);
-      ctx.fillStyle = t.color;
+  // Cells
+  for(let r=0;r<ROWS;r++){
+    for(let c=0;c<COLS;c++){
+      const x=c*CELL, y=r*CELL, tid=grid[r][c], t=typeOf(tid);
+      ctx.globalAlpha = c<=3 ? 0.65 : 1.0;
+      ctx.fillStyle=t.color;
       ctx.fillRect(x,y,CELL,CELL);
-
-      if(showLines) {
-        ctx.strokeStyle = grid[r][c]==='wall' ? 'rgba(0,0,0,0.5)' : 'rgba(0,0,0,0.12)';
-        ctx.lineWidth = 0.5;
+      ctx.globalAlpha=1.0;
+      if(showLines){
+        ctx.strokeStyle=tid==='wall'?'rgba(0,0,0,0.5)':c<=3?'rgba(0,0,0,0.06)':'rgba(0,0,0,0.12)';
+        ctx.lineWidth=0.5;
         ctx.strokeRect(x,y,CELL,CELL);
       }
-
-      if(t.abbr && CELL>=22) {
-        ctx.fillStyle = grid[r][c]==='wall' ? 'rgba(255,255,255,0.25)' : 'rgba(0,0,0,0.35)';
-        ctx.font = `bold ${Math.floor(CELL*0.32)}px sans-serif`;
-        ctx.textAlign='center';
-        ctx.textBaseline='middle';
+      if(t.abbr && CELL>=20){
+        ctx.fillStyle=tid==='wall'?'rgba(255,255,255,0.25)':'rgba(0,0,0,0.35)';
+        ctx.font=`bold ${Math.floor(CELL*0.30)}px sans-serif`;
+        ctx.textAlign='center'; ctx.textBaseline='middle';
         ctx.fillText(t.abbr, x+CELL/2, y+CELL/2);
       }
     }
   }
 
-  // Dimension labels
-  ctx.fillStyle = 'rgba(0,0,0,0.45)';
-  ctx.font = `${Math.floor(CELL*0.28)}px sans-serif`;
-  ctx.textAlign='center';
-  ctx.textBaseline='top';
-  ctx.fillText("22'-2\"", (COLS/2)*CELL, 2);
+  // Context zone separator + label
+  ctx.strokeStyle='rgba(120,80,20,0.35)';
+  ctx.lineWidth=1.5; ctx.setLineDash([4,4]);
+  ctx.beginPath();
+  ctx.moveTo(SL*CELL,0); ctx.lineTo(SL*CELL,ROWS*CELL);
+  ctx.stroke(); ctx.setLineDash([]);
   ctx.save();
-  ctx.translate(3, (ROWS/2)*CELL);
+  ctx.translate(2*CELL, ROWS/2*CELL);
   ctx.rotate(-Math.PI/2);
+  ctx.fillStyle='rgba(100,65,15,0.5)';
+  ctx.font=`bold ${Math.floor(CELL*0.32)}px sans-serif`;
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText('Building',0,0);
+  ctx.restore();
+
+  // Wall preview
+  if(wallPreview.length>0){
+    ctx.fillStyle='rgba(255,80,80,0.35)';
+    ctx.strokeStyle='rgba(255,80,80,0.9)';
+    ctx.lineWidth=1;
+    for(let {row,col} of wallPreview){
+      ctx.fillRect(col*CELL, row*CELL, CELL, CELL);
+      ctx.strokeRect(col*CELL, row*CELL, CELL, CELL);
+    }
+    if(wallPreview.length>=1){
+      const mid=wallPreview[Math.floor(wallPreview.length/2)];
+      const label=toFt(wallPreview.length);
+      const lx=(mid.col+0.5)*CELL, ly=(mid.row+0.5)*CELL;
+      ctx.font=`bold ${Math.floor(CELL*0.5)}px sans-serif`;
+      const tw=ctx.measureText(label).width;
+      ctx.fillStyle='rgba(20,40,100,0.9)';
+      ctx.beginPath();
+      ctx.rect(lx-tw/2-5, ly-CELL*0.36, tw+10, CELL*0.72);
+      ctx.fill();
+      ctx.fillStyle='#fff';
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(label,lx,ly);
+    }
+  }
+
+  // Door icons
+  for(let d of doors) drawDoor(ctx, d.col*CELL, d.row*CELL, CELL, d.rot);
+
+  // Overall dimension labels
+  const dFont=`${Math.max(8,Math.floor(CELL*0.28))}px sans-serif`;
+  ctx.fillStyle='rgba(0,0,0,0.5)';
+  ctx.font=dFont; ctx.textAlign='center'; ctx.textBaseline='bottom';
+  ctx.fillText("22'-2\"",(SL+(SR-SL)/2)*CELL, ST*CELL-2);
+  ctx.save();
+  ctx.translate(SL*CELL-2,(ST+(SB-ST)/2)*CELL);
+  ctx.rotate(-Math.PI/2);
+  ctx.textBaseline='bottom';
   ctx.fillText("15'-1\"",0,0);
+  ctx.restore();
+
   ctx.restore();
 }
 
-// ── Paint interaction ─────────────────────────────────────────────────────────
-function getCell(e) {
+// ── Door icon ─────────────────────────────────────────────────────────────────
+// rot 0=hinge-top-left swing-right, 1=hinge-top-right swing-down,
+//     2=hinge-bottom-right swing-left, 3=hinge-bottom-left swing-up
+function drawDoor(ctx,x,y,size,rot){
+  ctx.save();
+  ctx.translate(x+size/2, y+size/2);
+  ctx.rotate(rot*Math.PI/2);
+  const w=size*0.85;
+  // Hinge side (left edge)
+  ctx.strokeStyle='#5d3a1a'; ctx.lineWidth=Math.max(2.5,size*0.1);
+  ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(-w/2,-w/2); ctx.lineTo(-w/2,w/2); ctx.stroke();
+  // Door leaf
+  ctx.strokeStyle='#a05020'; ctx.lineWidth=Math.max(2,size*0.07);
+  ctx.beginPath(); ctx.moveTo(-w/2,-w/2); ctx.lineTo(w/2,-w/2); ctx.stroke();
+  // Swing arc
+  ctx.strokeStyle='#a05020'; ctx.lineWidth=Math.max(1,size*0.04);
+  ctx.setLineDash([Math.floor(size/8),Math.floor(size/8)]);
+  ctx.beginPath(); ctx.arc(-w/2,-w/2, w, 0, Math.PI/2); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function screenToGrid(sx,sy){
   const cv=document.getElementById('c');
-  const r=cv.getBoundingClientRect();
-  let cx,cy;
-  if(e.touches){ cx=e.touches[0].clientX; cy=e.touches[0].clientY; }
-  else { cx=e.clientX; cy=e.clientY; }
-  return {
-    col: Math.floor((cx-r.left)/CELL),
-    row: Math.floor((cy-r.top )/CELL)
-  };
+  const rect=cv.getBoundingClientRect();
+  const cx=(sx-rect.left-panX)/scale;
+  const cy=(sy-rect.top-panY)/scale;
+  return {col:Math.floor(cx/CELL), row:Math.floor(cy/CELL)};
 }
 
-function paintAt(e) {
-  e.preventDefault();
-  const {col,row}=getCell(e);
-  if(row>=0&&row<ROWS&&col>=0&&col<COLS) {
-    if(grid[row][col]!==activeTool){
-      grid[row][col]=activeTool;
-      draw();
-    }
+function inGrid(r,c){ return r>=0&&r<ROWS&&c>=0&&c<COLS; }
+
+function wallLine(a,b){
+  const dr=Math.abs(b.row-a.row), dc=Math.abs(b.col-a.col);
+  const cells=[];
+  if(dc>=dr){
+    for(let c=Math.min(a.col,b.col);c<=Math.max(a.col,b.col);c++) cells.push({row:a.row,col:c});
+  } else {
+    for(let r=Math.min(a.row,b.row);r<=Math.max(a.row,b.row);r++) cells.push({row:r,col:a.col});
   }
+  return cells;
 }
 
-// ── History ───────────────────────────────────────────────────────────────────
-function saveHistory() {
-  history.push(grid.map(r=>[...r]));
+function saveHistory(){
+  history.push({grid:grid.map(r=>[...r]), doors:doors.map(d=>({...d}))});
   if(history.length>40) history.shift();
 }
-function undo() {
+
+function undo(){
   if(!history.length) return;
-  grid=history.pop();
-  draw();
+  const h=history.pop(); grid=h.grid; doors=h.doors; draw();
+}
+
+// ── Mode ──────────────────────────────────────────────────────────────────────
+function setMode(m){
+  mode=m;
+  document.querySelectorAll('.mbtn').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));
+  document.getElementById('palette').style.display=m==='paint'?'flex':'none';
+  document.getElementById('dim-pill').textContent='—';
+}
+
+// ── Events ────────────────────────────────────────────────────────────────────
+function setupEvents(){
+  const cv=document.getElementById('c');
+
+  cv.addEventListener('touchstart', e=>{
+    e.preventDefault();
+    for(let t of e.changedTouches) touchTrack[t.identifier]={x:t.clientX,y:t.clientY};
+    const tc=Object.keys(touchTrack).length;
+
+    if(tc>=2){
+      painting=false; wallStart=null; wallPreview=[];
+      const ids=Object.keys(touchTrack);
+      const a=touchTrack[ids[0]], b=touchTrack[ids[1]];
+      pinchAnchor.dist=Math.hypot(b.x-a.x,b.y-a.y);
+      pinchAnchor.scale=scale;
+      pinchAnchor.mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+      draw(); return;
+    }
+
+    const t=e.touches[0];
+    const cell=screenToGrid(t.clientX,t.clientY);
+    if(mode==='paint'&&inGrid(cell.row,cell.col)){
+      saveHistory(); painting=true; grid[cell.row][cell.col]=activeTool; draw();
+    } else if(mode==='wall'&&inGrid(cell.row,cell.col)){
+      saveHistory(); wallStart=cell; wallPreview=[{...cell}]; draw();
+    } else if(mode==='door'&&inGrid(cell.row,cell.col)){
+      saveHistory();
+      const i=doors.findIndex(d=>d.row===cell.row&&d.col===cell.col);
+      if(i>=0) doors[i].rot=(doors[i].rot+1)%4;
+      else doors.push({row:cell.row,col:cell.col,rot:0});
+      draw();
+    }
+  },{passive:false});
+
+  cv.addEventListener('touchmove', e=>{
+    e.preventDefault();
+    for(let t of e.changedTouches)
+      if(touchTrack[t.identifier]) touchTrack[t.identifier]={x:t.clientX,y:t.clientY};
+
+    const tc=Object.keys(touchTrack).length;
+    if(tc>=2){
+      const ids=Object.keys(touchTrack);
+      const a=touchTrack[ids[0]], b=touchTrack[ids[1]];
+      const dist=Math.hypot(b.x-a.x,b.y-a.y);
+      const mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+      const ns=Math.max(0.35,Math.min(5,pinchAnchor.scale*(dist/pinchAnchor.dist)));
+      const rect=cv.getBoundingClientRect();
+      const mx=mid.x-rect.left, my=mid.y-rect.top;
+      panX=mx-(mx-panX)*(ns/scale);
+      panY=my-(my-panY)*(ns/scale);
+      panX+=mid.x-pinchAnchor.mid.x;
+      panY+=mid.y-pinchAnchor.mid.y;
+      scale=ns; pinchAnchor.mid=mid; draw(); return;
+    }
+
+    const t=e.touches[0];
+    const id=t.identifier;
+    const prev=touchTrack[id]||{x:t.clientX,y:t.clientY};
+    if(mode==='pan'){
+      panX+=t.clientX-prev.x; panY+=t.clientY-prev.y; draw();
+    } else if(mode==='paint'&&painting){
+      const cell=screenToGrid(t.clientX,t.clientY);
+      if(inGrid(cell.row,cell.col)&&grid[cell.row][cell.col]!==activeTool){
+        grid[cell.row][cell.col]=activeTool; draw();
+      }
+    } else if(mode==='wall'&&wallStart){
+      const cell=screenToGrid(t.clientX,t.clientY);
+      if(inGrid(cell.row,cell.col)){
+        wallPreview=wallLine(wallStart,cell);
+        document.getElementById('dim-pill').textContent=toFt(wallPreview.length);
+        draw();
+      }
+    }
+    touchTrack[id]={x:t.clientX,y:t.clientY};
+  },{passive:false});
+
+  cv.addEventListener('touchend', e=>{
+    for(let t of e.changedTouches) delete touchTrack[t.identifier];
+    if(mode==='wall'&&wallPreview.length>0){
+      for(let {row,col} of wallPreview) if(inGrid(row,col)) grid[row][col]='wall';
+      wallPreview=[]; wallStart=null; draw();
+    }
+    painting=false;
+  },{passive:false});
+
+  // Mouse (desktop)
+  let mdown=false;
+  cv.addEventListener('mousedown', e=>{
+    mdown=true;
+    const cell=screenToGrid(e.clientX,e.clientY);
+    if(mode==='paint'&&inGrid(cell.row,cell.col)){
+      saveHistory(); painting=true; grid[cell.row][cell.col]=activeTool; draw();
+    } else if(mode==='wall'&&inGrid(cell.row,cell.col)){
+      saveHistory(); wallStart=cell; wallPreview=[{...cell}]; draw();
+    } else if(mode==='door'&&inGrid(cell.row,cell.col)){
+      saveHistory();
+      const i=doors.findIndex(d=>d.row===cell.row&&d.col===cell.col);
+      if(i>=0) doors[i].rot=(doors[i].rot+1)%4;
+      else doors.push({row:cell.row,col:cell.col,rot:0});
+      draw();
+    }
+  });
+  cv.addEventListener('mousemove', e=>{
+    if(!mdown) return;
+    if(mode==='pan'){ panX+=e.movementX; panY+=e.movementY; draw(); return; }
+    const cell=screenToGrid(e.clientX,e.clientY);
+    if(mode==='paint'&&painting&&inGrid(cell.row,cell.col)&&grid[cell.row][cell.col]!==activeTool){
+      grid[cell.row][cell.col]=activeTool; draw();
+    } else if(mode==='wall'&&wallStart&&inGrid(cell.row,cell.col)){
+      wallPreview=wallLine(wallStart,cell);
+      document.getElementById('dim-pill').textContent=toFt(wallPreview.length);
+      draw();
+    }
+  });
+  cv.addEventListener('mouseup', ()=>{
+    mdown=false;
+    if(mode==='wall'&&wallPreview.length>0){
+      for(let {row,col} of wallPreview) if(inGrid(row,col)) grid[row][col]='wall';
+      wallPreview=[]; wallStart=null; draw();
+    }
+    painting=false;
+  });
+  cv.addEventListener('wheel', e=>{
+    e.preventDefault();
+    const rect=cv.getBoundingClientRect();
+    const mx=e.clientX-rect.left, my=e.clientY-rect.top;
+    const f=e.deltaY<0?1.12:0.88;
+    const ns=Math.max(0.35,Math.min(5,scale*f));
+    panX=mx-(mx-panX)*(ns/scale);
+    panY=my-(my-panY)*(ns/scale);
+    scale=ns; draw();
+  },{passive:false});
 }
 
 // ── Palette ───────────────────────────────────────────────────────────────────
-function buildPalette() {
+function buildPalette(){
   const pal=document.getElementById('palette');
-  TYPES.forEach(t=>{
+  TYPES.filter(t=>t.id!=='outside').forEach(t=>{
     const d=document.createElement('div');
     d.className='tool'+(t.id===activeTool?' active':'');
     d.innerHTML=`<div class="swatch" style="background:${t.color}"></div><div class="tlabel">${t.label}</div>`;
-    d.addEventListener('pointerdown', ()=>{
+    d.addEventListener('pointerdown',()=>{
       document.querySelectorAll('.tool').forEach(x=>x.classList.remove('active'));
-      d.classList.add('active');
-      activeTool=t.id;
+      d.classList.add('active'); activeTool=t.id; setMode('paint');
     });
     pal.appendChild(d);
   });
 }
 
-// ── Misc controls ─────────────────────────────────────────────────────────────
 function toggleLines(){ showLines=!showLines; draw(); }
-
 function saveImg(){
-  const cv=document.getElementById('c');
   const a=document.createElement('a');
   a.download='studio-plan.png';
-  a.href=cv.toDataURL('image/png');
+  a.href=document.getElementById('c').toDataURL('image/png');
   a.click();
 }
 
 // ── Boot ──────────────────────────────────────────────────────────────────────
-function boot() {
-  // Force body to fill actual window height (needed for Instagram/WebView)
-  document.body.style.height = window.innerHeight + 'px';
-
-  buildPalette();
-  resize();
-  resetToBase();
-
-  const cv=document.getElementById('c');
-  cv.addEventListener('pointerdown', e=>{ saveHistory(); painting=true; paintAt(e); });
-  cv.addEventListener('pointermove', e=>{ if(painting) paintAt(e); });
-  cv.addEventListener('pointerup',   ()=>{ painting=false; });
-  cv.addEventListener('pointerleave',()=>{ painting=false; });
-
-  // Second pass for in-app browsers that delay layout
-  setTimeout(()=>{ document.body.style.height = window.innerHeight+'px'; resize(); draw(); }, 300);
-}
-
-window.addEventListener('load', boot);
-window.addEventListener('DOMContentLoaded', ()=>{
-  if(!grid.length) boot();
+window.addEventListener('load',()=>{
+  buildPalette(); resize(); resetToBase(); setupEvents(); setMode('paint');
+  setTimeout(()=>{ document.body.style.height=window.innerHeight+'px'; resize(); draw(); },300);
 });
-
-window.addEventListener('resize', ()=>{
-  document.body.style.height = window.innerHeight+'px';
-  resize(); draw();
-});
+window.addEventListener('resize',()=>{ resize(); draw(); });
 </script>
 </body>
 </html>
